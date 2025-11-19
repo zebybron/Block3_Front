@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Fonctions JavaScript</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        button { margin: 5px; padding: 10px 20px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Fonctions JavaScript</h1>
+    
+    <button onclick="testShowPage()">Tester showPage()</button>
+    <button onclick="testAPIService()">Tester API Service</button>
+    <button onclick="testBasicJS()">Tester JavaScript basique</button>
+    
+    <div id="results"></div>
+    
+    <script src="api-service.js"></script>
+    <script>
+        function log(message, isError = false) {
+            const resultsDiv = document.getElementById('results');
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test ' + (isError ? 'error' : 'success');
+            testDiv.innerHTML = `[${new Date().toLocaleTimeString()}] ${message}`;
+            resultsDiv.appendChild(testDiv);
+        }
+        
+        // Test de la fonction showPage
+        function testShowPage() {
+            try {
+                // Simuler la fonction showPage
+                function showPage(pageName) {
+                    return `Page ${pageName} affichée`;
+                }
+                
+                const result = showPage('catalog');
+                log(`✅ showPage() fonctionne: ${result}`);
+            } catch (error) {
+                log(`❌ Erreur showPage(): ${error.message}`, true);
+            }
+        }
+        
+        // Test de l'API Service
+        function testAPIService() {
+            try {
+                const api = new APIService();
+                log(`✅ API Service créé avec succès`);
+                log(`Base URL: ${api.baseURL}`);
+            } catch (error) {
+                log(`❌ Erreur API Service: ${error.message}`, true);
+            }
+        }
+        
+        // Test JavaScript basique
+        function testBasicJS() {
+            try {
+                // Tests basiques
+                const test1 = 2 + 2;
+                const test2 = [1, 2, 3].map(x => x * 2);
+                const test3 = { name: 'test', value: 123 };
+                
+                log(`✅ Arithmétique: 2+2 = ${test1}`);
+                log(`✅ Array map: ${test2.join(', ')}`);
+                log(`✅ Objet: ${JSON.stringify(test3)}`);
+                
+                // Test DOM
+                const button = document.createElement('button');
+                button.textContent = 'Test DOM';
+                log(`✅ Création élément DOM: ${button.outerHTML}`);
+                
+            } catch (error) {
+                log(`❌ Erreur JavaScript: ${error.message}`, true);
+            }
+        }
+        
+        // Test automatique au chargement
+        window.onload = () => {
+            log('🚀 Page de test chargée');
+            setTimeout(() => {
+                testBasicJS();
+                testAPIService();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

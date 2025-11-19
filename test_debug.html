@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Debug - Collector.shop</title>
+</head>
+<body>
+    <h1>Test de Debug</h1>
+    <button id="testBtn" onclick="testFunction()">Test Catalogue</button>
+    <div id="result"></div>
+
+    <script>
+        console.log('🚀 SCRIPT TEST DÉMARRÉ');
+        alert('Script test chargé !');
+
+        // Données de test simples
+        const testProducts = [
+            { id: 1, title: "Produit Test 1", price: 100 },
+            { id: 2, title: "Produit Test 2", price: 200 },
+            { id: 3, title: "Produit Test 3", price: 300 }
+        ];
+
+        console.log('📦 Produits de test:', testProducts);
+
+        function testFunction() {
+            console.log('🔧 testFunction appelée');
+            alert('testFunction fonctionne !');
+            
+            const result = document.getElementById('result');
+            result.innerHTML = '<h2>Produits:</h2>';
+            
+            testProducts.forEach(product => {
+                result.innerHTML += `<p>${product.title} - ${product.price}€</p>`;
+            });
+            
+            console.log('✅ Affichage terminé');
+        }
+
+        console.log('✅ Script test entièrement chargé');
+    </script>
+</body>
+</html>

@@ -1,0 +1,3575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector.shop - Objets de collection entre particuliers</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fd79a8;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .product-card {
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .product-card img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .badge-new {
+            background-color: var(--accent-color);
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+        }
+        
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 70%;
+        }
+        
+        .chat-message.sent {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .chat-message.received {
+            background-color: white;
+            border: 1px solid #ddd;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        
+        .user-space {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-sidebar {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .price-tag {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .seller-rating {
+            color: #f39c12;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .admin-panel {
+            background-color: #2c3e50;
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            background-color: #34495e;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .product-image-gallery {
+            position: relative;
+        }
+
+        .product-image-gallery img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .category-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-card:hover {
+            transform: scale(1.05);
+        }
+
+        .conversation-item {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .conversation-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .conversation-item.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#" onclick="showPage('home'); return false;">
+                <i class="fas fa-gem"></i> Collector.shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('catalog'); return false;">Catalogue</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('categories'); return false;">Catégories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('about'); return false;">À propos</a>
+                    </li>
+                </ul>
+                <form class="d-flex me-3" onsubmit="searchProducts(event); return false;">
+                    <input class="form-control me-2" type="search" placeholder="Rechercher..." id="searchInput">
+                    <button class="btn btn-light" type="submit"><i class="fas fa-search"></i></button>
+                </form>
+                <div class="d-flex align-items-center">
+                    <div class="position-relative me-3" id="notificationIcon">
+                        <a href="#" class="text-white" onclick="showPage('notifications'); return false;">
+                            <i class="fas fa-bell fs-5"></i>
+                            <span class="notification-badge" id="notifCount">3</span>
+                        </a>
+                    </div>
+                    <div class="me-3" id="authButtons">
+                        <button class="btn btn-light btn-sm me-2" onclick="showModal('loginModal')">Connexion</button>
+                        <button class="btn btn-outline-light btn-sm" onclick="showModal('registerModal')">Inscription</button>
+                    </div>
+                    <div class="dropdown hidden" id="userMenu">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="userName">Utilisateur</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" onclick="showPage('dashboard'); return false;"><i class="fas fa-tachometer-alt"></i> Mon espace</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('purchases'); return false;"><i class="fas fa-shopping-bag"></i> Mes achats</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('sales'); return false;"><i class="fas fa-tag"></i> Mes ventes</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('shops'); return false;"><i class="fas fa-store"></i> Mes boutiques</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('chat'); return false;"><i class="fas fa-comments"></i> Messages</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('favorites'); return false;"><i class="fas fa-heart"></i> Mes favoris</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showPage('settings'); return false;"><i class="fas fa-cog"></i> Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item hidden" href="/admin-panel.html" id="adminLink"><i class="fas fa-shield-alt text-danger"></i> <strong>Panel Admin</strong></a></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page d'accueil -->
+    <div id="homePage" class="page">
+        <div class="hero-section">
+            <div class="container">
+                <h1 class="display-4 fw-bold mb-4">Bienvenue sur Collector.shop</h1>
+                <p class="lead mb-4">La marketplace des objets de collection vintage entre particuliers</p>
+                <p class="mb-4">Baskets en édition limitée, posters dédicacés, figurines Star Wars, cassettes V2000... Trouvez l'objet qui ravivera vos souvenirs !</p>
+                <button class="btn btn-light btn-lg me-3" onclick="showPage('catalog')">Explorer le catalogue</button>
+                <button class="btn btn-outline-light btn-lg" onclick="showModal('registerModal')">Commencer à vendre</button>
+            </div>
+        </div>
+
+        <!-- Nouveautés -->
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-star"></i> Nouveautés</h2>
+            <div class="row" id="newProducts"></div>
+        </div>
+
+        <!-- Catégories populaires -->
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-th-large"></i> Catégories populaires</h2>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center category-card" onclick="filterByCategory('Baskets')">
+                        <div class="card-body">
+                            <i class="fas fa-shoe-prints fa-3x mb-3 text-primary"></i>
+                            <h5>Baskets rares</h5>
+                            <p class="text-muted">126 articles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center category-card" onclick="filterByCategory('Cassettes')">
+                        <div class="card-body">
+                            <i class="fas fa-film fa-3x mb-3 text-danger"></i>
+                            <h5>Cassettes V2000</h5>
+                            <p class="text-muted">89 articles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center category-card" onclick="filterByCategory('Figurines')">
+                        <div class="card-body">
+                            <i class="fas fa-robot fa-3x mb-3 text-warning"></i>
+                            <h5>Figurines</h5>
+                            <p class="text-muted">234 articles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center category-card" onclick="filterByCategory('Posters')">
+                        <div class="card-body">
+                            <i class="fas fa-image fa-3x mb-3 text-success"></i>
+                            <h5>Posters</h5>
+                            <p class="text-muted">167 articles</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Catalogue -->
+    <div id="catalogPage" class="page hidden">
+        <div class="container my-5">
+            <div class="row">
+                <!-- Sidebar Filtres -->
+                <div class="col-md-3">
+                    <div class="filter-sidebar">
+                        <h5 class="mb-3">Filtres</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Catégorie</label>
+                            <select class="form-select" id="categoryFilter" onchange="applyFilters()">
+                                <option value="">Toutes</option>
+                                <option>Baskets</option>
+                                <option>Figurines</option>
+                                <option>Posters</option>
+                                <option>Cassettes</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Prix</label>
+                            <input type="range" class="form-range" min="0" max="1000" id="priceRange" oninput="updatePriceValue()">
+                            <div class="d-flex justify-content-between">
+                                <small>0€</small>
+                                <small id="priceValue">500€</small>
+                                <small>1000€</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">État</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="newCondition">
+                                <label class="form-check-label" for="newCondition">Neuf</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="excellentCondition">
+                                <label class="form-check-label" for="excellentCondition">Excellent</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="goodCondition">
+                                <label class="form-check-label" for="goodCondition">Bon</label>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">Appliquer</button>
+                        <button class="btn btn-outline-secondary w-100 mt-2" onclick="resetFilters()">Réinitialiser</button>
+                    </div>
+                </div>
+
+                <!-- Liste des produits -->
+                <div class="col-md-9">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Catalogue <span class="text-muted fs-6" id="productCount"></span></h2>
+                        <select class="form-select w-auto" id="sortBy" onchange="applySorting()">
+                            <option value="recent">Plus récents</option>
+                            <option value="price-asc">Prix croissant</option>
+                            <option value="price-desc">Prix décroissant</option>
+                            <option value="rating">Les mieux notés</option>
+                        </select>
+                    </div>
+                    <div class="row" id="catalogProducts"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Détails Produit -->
+    <div id="productDetailPage" class="page hidden">
+        <div class="container my-5">
+            <button class="btn btn-outline-secondary mb-3" onclick="showPage('catalog')">
+                <i class="fas fa-arrow-left"></i> Retour au catalogue
+            </button>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="product-image-gallery">
+                        <img id="productDetailImage" src="" alt="Product" class="mb-3">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h2 id="productDetailTitle"></h2>
+                    <div class="mb-3">
+                        <span class="badge bg-primary" id="productDetailCategory"></span>
+                        <span class="badge bg-success" id="productDetailCondition"></span>
+                    </div>
+                    <div class="price-tag mb-3" id="productDetailPrice"></div>
+                    <div class="mb-3">
+                        <strong>Vendeur:</strong> <span id="productDetailSeller"></span>
+                        <span class="seller-rating ms-2" id="productDetailRating"></span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <p id="productDetailDescription" class="mt-2"></p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Frais de port:</strong> <span id="productDetailShipping"></span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" onclick="addToCart()">
+                            <i class="fas fa-shopping-cart"></i> Acheter maintenant
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="contactSeller()">
+                            <i class="fas fa-comment"></i> Contacter le vendeur
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="addToWatchlist()">
+                            <i class="fas fa-heart"></i> Ajouter aux favoris
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Catégories -->
+    <div id="categoriesPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-th-large"></i> Toutes les catégories</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Baskets')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shoe-prints fa-4x mb-3 text-primary"></i>
+                            <h4>Baskets en édition limitée</h4>
+                            <p class="text-muted">126 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Figurines')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-robot fa-4x mb-3 text-warning"></i>
+                            <h4>Figurines Star Wars</h4>
+                            <p class="text-muted">234 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Posters')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-image fa-4x mb-3 text-success"></i>
+                            <h4>Posters dédicacés</h4>
+                            <p class="text-muted">167 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Cassettes')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-film fa-4x mb-3 text-danger"></i>
+                            <h4>Cassettes V2000</h4>
+                            <p class="text-muted">89 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Vinyles')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-record-vinyl fa-4x mb-3 text-info"></i>
+                            <h4>Vinyles vintage</h4>
+                            <p class="text-muted">156 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card category-card" onclick="filterByCategory('Consoles')">
+                        <div class="card-body text-center">
+                            <i class="fas fa-gamepad fa-4x mb-3 text-secondary"></i>
+                            <h4>Consoles rétro</h4>
+                            <p class="text-muted">78 articles disponibles</p>
+                            <button class="btn btn-primary">Explorer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page À propos -->
+    <div id="aboutPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-info-circle"></i> À propos de Collector.shop</h2>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4>Notre histoire</h4>
+                    <p>Collector est une start-up française passionnée par les objets vintage qui racontent des histoires. Après 5 ans d'organisation de salons d'objets de collection à travers la France, nous avons décidé de créer une plateforme en ligne pour permettre aux collectionneurs de partout de se rencontrer et d'échanger.</p>
+                    <p>Notre mission est de raviver les souvenirs et émotions à travers des objets uniques : baskets en édition limitée, posters dédicacés, figurines Star Wars originales, cassettes V2000 rares et bien plus encore.</p>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4>Comment ça marche ?</h4>
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                            <h5>1. Inscrivez-vous</h5>
+                            <p>Créez votre compte gratuitement en quelques clics</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-search fa-3x text-success mb-3"></i>
+                            <h5>2. Explorez</h5>
+                            <p>Parcourez notre catalogue d'objets uniques</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <i class="fas fa-shopping-cart fa-3x text-warning mb-3"></i>
+                            <h5>3. Achetez en sécurité</h5>
+                            <p>Transactions sécurisées avec garantie qualité</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h4>Nos valeurs</h4>
+                    <ul>
+                        <li><strong>Authenticité :</strong> Tous les articles sont vérifiés avant mise en ligne</li>
+                        <li><strong>Sécurité :</strong> Paiements sécurisés et protection des acheteurs</li>
+                        <li><strong>Communauté :</strong> Une plateforme conviviale pour les passionnés</li>
+                        <li><strong>Transparence :</strong> Commission de 5% clairement affichée</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Tableau de bord utilisateur -->
+    <div id="dashboardPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Mon espace</h2>
+            
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary" id="userPurchases">12</h3>
+                            <p class="text-muted mb-0">Achats</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success" id="userSales">8</h3>
+                            <p class="text-muted mb-0">Ventes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning" id="userRating">4.8 <i class="fas fa-star"></i></h3>
+                            <p class="text-muted mb-0">Note moyenne</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info" id="userShops">2</h3>
+                            <p class="text-muted mb-0">Boutiques</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommandations -->
+            <div class="user-space">
+                <h4 class="mb-3"><i class="fas fa-magic"></i> Recommandations pour vous</h4>
+                <div class="row" id="recommendations"></div>
+            </div>
+
+            <!-- Activité récente -->
+            <div class="user-space">
+                <h4 class="mb-3"><i class="fas fa-history"></i> Activité récente</h4>
+                <div class="list-group" id="recentActivity"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Achats -->
+    <div id="purchasesPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-shopping-bag"></i> Mes achats</h2>
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#currentPurchases">En cours</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#completedPurchases">Terminés</a>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="currentPurchases">
+                    <div class="row" id="currentPurchasesList"></div>
+                </div>
+                <div class="tab-pane fade" id="completedPurchases">
+                    <div class="row" id="completedPurchasesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Chat -->
+    <div id="chatPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-comments"></i> Messagerie</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Conversations</h5>
+                        </div>
+                        <div class="list-group list-group-flush" id="conversationList"></div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0" id="chatHeader">Sélectionnez une conversation</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chat-box" id="chatMessages">
+                                <p class="text-center text-muted">Aucune conversation sélectionnée</p>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Tapez votre message..." id="chatInput" onkeypress="handleChatKeyPress(event)">
+                                <button class="btn btn-primary" onclick="sendMessage()">
+                                    <i class="fas fa-paper-plane"></i> Envoyer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Notifications -->
+    <div id="notificationsPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-bell"></i> Notifications</h2>
+            <div class="card">
+                <div class="list-group list-group-flush" id="notificationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Paramètres -->
+    <div id="settingsPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-cog"></i> Paramètres</h2>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Centres d'intérêt</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Personnalisez vos recommandations en sélectionnant vos centres d'intérêt</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest1" checked>
+                                <label class="form-check-label" for="interest1">Baskets vintage</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest2" checked>
+                                <label class="form-check-label" for="interest2">Figurines Star Wars</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest3">
+                                <label class="form-check-label" for="interest3">Posters dédicacés</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest4">
+                                <label class="form-check-label" for="interest4">Cassettes V2000</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest5">
+                                <label class="form-check-label" for="interest5">Vinyles</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="interest6">
+                                <label class="form-check-label" for="interest6">Consoles rétro</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3" onclick="saveInterests()">Enregistrer mes préférences</button>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Notifications</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                        <label class="form-check-label" for="emailNotif">Notifications par email</label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="newProductNotif" checked>
+                        <label class="form-check-label" for="newProductNotif">Nouveaux articles correspondant à mes intérêts</label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="priceChangeNotif" checked>
+                        <label class="form-check-label" for="priceChangeNotif">Changements de prix</label>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="messageNotif" checked>
+                        <label class="form-check-label" for="messageNotif">Nouveaux messages</label>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveNotificationSettings()">Enregistrer</button>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations personnelles</h5>
+                </div>
+                <div class="card-body">
+                    <form onsubmit="savePersonalInfo(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nom</label>
+                            <input type="text" class="form-control" value="" id="userNameField">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="" id="userEmailField">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Langue</label>
+                            <select class="form-select" id="userLanguage">
+                                <option selected>Français</option>
+                                <option>English</option>
+                                <option>Español</option>
+                                <option>Deutsch</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Ventes -->
+    <div id="salesPage" class="page hidden">
+        <div class="container my-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tag"></i> Mes ventes</h2>
+                <button class="btn btn-primary" onclick="showModal('addProductModal')">
+                    <i class="fas fa-plus"></i> Ajouter un article
+                </button>
+            </div>
+
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#onSale">En vente</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#sold">Vendus</a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="onSale">
+                    <div class="row" id="onSaleProducts"></div>
+                </div>
+                <div class="tab-pane fade" id="sold">
+                    <div class="row" id="soldProducts"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Boutiques -->
+    <div id="shopsPage" class="page hidden">
+        <div class="container my-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-store"></i> Mes boutiques</h2>
+                <button class="btn btn-primary" onclick="showModal('createShopModal')">
+                    <i class="fas fa-plus"></i> Créer une boutique
+                </button>
+            </div>
+            <div class="row" id="shopsList"></div>
+        </div>
+    </div>
+
+    <!-- Page Favoris -->
+    <div id="favoritesPage" class="page hidden">
+        <div class="container my-5">
+            <h2 class="mb-4"><i class="fas fa-heart"></i> Mes favoris</h2>
+            <div class="row" id="favoritesList">
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Aucun favori pour le moment</h4>
+                    <p class="text-muted">Ajoutez des articles à vos favoris pour les retrouver facilement ici.</p>
+                    <button class="btn btn-primary" onclick="showPage('catalog')">Explorer le catalogue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Administration -->
+    <div id="adminPage" class="page hidden">
+        <div class="admin-panel">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-2 admin-sidebar">
+                        <h4 class="mb-4"><i class="fas fa-shield-alt"></i> Admin</h4>
+                        <ul class="nav flex-column">
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white active" href="#" onclick="showAdminSection('stats'); return false;">
+                                    <i class="fas fa-chart-line"></i> Statistiques
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white" href="#" onclick="showAdminSection('categories'); return false;">
+                                    <i class="fas fa-list"></i> Catégories
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white" href="#" onclick="showAdminSection('products'); return false;">
+                                    <i class="fas fa-box"></i> Produits
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white" href="#" onclick="showAdminSection('users'); return false;">
+                                    <i class="fas fa-users"></i> Utilisateurs
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white" href="#" onclick="showAdminSection('moderation'); return false;">
+                                    <i class="fas fa-flag"></i> Modération
+                                </a>
+                            </li>
+                            <li class="nav-item mb-2">
+                                <a class="nav-link text-white" href="#" onclick="showAdminSection('fraud'); return false;">
+                                    <i class="fas fa-exclamation-triangle"></i> Détection fraudes
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-10 p-4 bg-light">
+                        <!-- Statistiques -->
+                        <div id="adminStats" class="admin-section">
+                            <h3 class="mb-4 text-dark">Tableau de bord</h3>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <h4>1,247</h4>
+                                        <p>Utilisateurs actifs</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <h4>3,892</h4>
+                                        <p>Articles en vente</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <h4>€45,320</h4>
+                                        <p>CA ce mois</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <h4>€2,266</h4>
+                                        <p>Commissions (5%)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gestion catégories -->
+                        <div id="adminCategories" class="admin-section hidden">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h3 class="text-dark">Gestion des catégories</h3>
+                                <button class="btn btn-primary" onclick="showModal('addCategoryModal')">
+                                    <i class="fas fa-plus"></i> Nouvelle catégorie
+                                </button>
+                            </div>
+                            <div class="card">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Articles</th>
+                                                <th>Créé le</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adminCategoriesTable">
+                                            <tr>
+                                                <td>Baskets</td>
+                                                <td>126</td>
+                                                <td>15/01/2025</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                    <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Figurines</td>
+                                                <td>234</td>
+                                                <td>15/01/2025</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                    <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gestion produits -->
+                        <div id="adminProducts" class="admin-section hidden">
+                            <h3 class="mb-4 text-dark">Gestion des produits</h3>
+                            <div class="card">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Article</th>
+                                                <th>Vendeur</th>
+                                                <th>Prix</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adminProductsTable"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gestion utilisateurs -->
+                        <div id="adminUsers" class="admin-section hidden">
+                            <h3 class="mb-4 text-dark">Gestion des utilisateurs</h3>
+                            <div class="card">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Email</th>
+                                                <th>Inscrit le</th>
+                                                <th>Ventes</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adminUsersTable"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modération -->
+                        <div id="adminModeration" class="admin-section hidden">
+                            <h3 class="mb-4 text-dark">Modération</h3>
+                            <div class="alert alert-warning">
+                                <strong>Articles signalés à modérer</strong>
+                            </div>
+                            <div class="card">
+                                <div class="list-group list-group-flush" id="moderationList"></div>
+                            </div>
+                        </div>
+
+                        <!-- Détection fraudes -->
+                        <div id="adminFraud" class="admin-section hidden">
+                            <h3 class="mb-4 text-dark">Détection de fraudes</h3>
+                            <div class="alert alert-danger">
+                                <strong>Alertes de sécurité</strong>
+                            </div>
+                            <div class="card">
+                                <div class="list-group list-group-flush" id="fraudList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Login -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Connexion</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="login(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mot de passe</label>
+                            <input type="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Register -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Inscription</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="register(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nom complet</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mot de passe</label>
+                            <input type="password" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" required>
+                                <label class="form-check-label">
+                                    J'accepte les conditions d'utilisation
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Add Product -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un article</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProductForm" onsubmit="addProduct(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Titre</label>
+                            <input type="text" id="productTitle" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catégorie</label>
+                            <select id="productCategory" class="form-select" required>
+                                <option value="">Sélectionner...</option>
+                                <option>Baskets</option>
+                                <option>Figurines</option>
+                                <option>Posters</option>
+                                <option>Cassettes</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea id="productDescription" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prix (€)</label>
+                                <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">État</label>
+                                <select id="productCondition" class="form-select" required>
+                                    <option>Neuf</option>
+                                    <option>Excellent</option>
+                                    <option>Bon</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Frais de port (€)</label>
+                            <input type="number" id="productShipping" class="form-control" step="0.01" min="0" value="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL de l'image (optionnel)</label>
+                            <input type="url" id="productImage" class="form-control" placeholder="https://exemple.com/image.jpg">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Soumettre pour validation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Create Shop -->
+    <div class="modal fade" id="createShopModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Créer une boutique</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="createShop(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nom de la boutique</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Créer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="chat-websocket.js"></script>
+    <script>
+        // Classe APIService intégrée
+        class APIService {
+            constructor() {
+                this.possiblePorts = [3000, 3001, 3002, 3003, 30001];
+                this.baseURL = 'http://localhost:3000/api';
+                this.token = localStorage.getItem('token');
+                this.connectionReady = false;
+                this.connectionPromise = this.initializeConnection().catch(error => {
+                    console.warn('⚠️ Erreur lors de l\'initialisation de la connexion:', error.message);
+                    this.connectionReady = false;
+                    return false;
+                });
+            }
+
+            async initializeConnection() {
+                try {
+                    for (let port of this.possiblePorts) {
+                        try {
+                            const controller = new AbortController();
+                            const timeoutId = setTimeout(() => controller.abort(), 2000); // Timeout de 2s
+                            
+                            const response = await fetch(`http://localhost:${port}/api/health`, {
+                                signal: controller.signal
+                            });
+                            clearTimeout(timeoutId);
+                            
+                            if (response.ok) {
+                                this.baseURL = `http://localhost:${port}/api`;
+                                this.connectionReady = true;
+                                console.log(`✅ Serveur détecté sur le port ${port}`);
+                                return true;
+                            }
+                        } catch (error) {
+                            // Ignorer les erreurs de timeout ou de connexion refusée
+                            if (error.name !== 'AbortError') {
+                                console.debug(`Port ${port} non accessible:`, error.message);
+                            }
+                        }
+                    }
+                    console.warn('⚠️ Aucun serveur détecté sur les ports habituels');
+                    this.connectionReady = false;
+                    return false;
+                } catch (error) {
+                    console.error('Erreur critique lors de l\'initialisation:', error);
+                    this.connectionReady = false;
+                    return false;
+                }
+            }
+
+            async waitForConnection() {
+                return await this.connectionPromise;
+            }
+
+            getHeaders(includeAuth = true) {
+                const headers = { 'Content-Type': 'application/json' };
+                if (includeAuth && this.token) {
+                    headers['Authorization'] = `Bearer ${this.token}`;
+                }
+                return headers;
+            }
+
+            // Gérer les réponses et déconnecter si session expirée
+            async handleResponse(response) {
+                const data = await response.json();
+                
+                // Si erreur 401 avec code SESSION_EXPIRED, déconnecter
+                if (response.status === 401 && data.code === 'SESSION_EXPIRED') {
+                    console.warn('⚠️ Session expirée, déconnexion...');
+                    this.logout();
+                    
+                    // Afficher un message à l'utilisateur
+                    alert('Le serveur a redémarré. Veuillez vous reconnecter.');
+                    
+                    // Recharger la page pour afficher l'écran de connexion
+                    window.location.reload();
+                }
+                
+                return data;
+            }
+
+            async login(credentials) {
+                try {
+                    // Vérifier la connexion avant de continuer
+                    if (!this.connectionReady) {
+                        await this.waitForConnection();
+                        if (!this.connectionReady) {
+                            throw new Error('Service non disponible. Veuillez vérifier que le serveur est démarré.');
+                        }
+                    }
+                    
+                    const response = await fetch(`${this.baseURL}/auth/login`, {
+                        method: 'POST',
+                        headers: this.getHeaders(false),
+                        body: JSON.stringify(credentials)
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.token = data.data?.token || data.token;
+                        localStorage.setItem('token', this.token);
+                        localStorage.setItem('user', JSON.stringify(data.data?.user || data.user));
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error('Erreur login:', error);
+                    return { success: false, error: error.message || 'Erreur de connexion au serveur' };
+                }
+            }
+
+            async register(userData) {
+                try {
+                    // Vérifier la connexion avant de continuer
+                    if (!this.connectionReady) {
+                        await this.waitForConnection();
+                        if (!this.connectionReady) {
+                            throw new Error('Service non disponible. Veuillez vérifier que le serveur est démarré.');
+                        }
+                    }
+                    
+                    const response = await fetch(`${this.baseURL}/auth/register`, {
+                        method: 'POST',
+                        headers: this.getHeaders(false),
+                        body: JSON.stringify(userData)
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.token = data.data.token;
+                        localStorage.setItem('token', data.data.token);
+                        localStorage.setItem('user', JSON.stringify(data.data.user));
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error('Erreur register:', error);
+                    return { success: false, error: error.message || 'Erreur de connexion au serveur' };
+                }
+            }
+
+            async getProducts(filters = {}) {
+                try {
+                    const queryParams = new URLSearchParams(filters);
+                    const response = await fetch(`${this.baseURL}/products?${queryParams}`, {
+                        headers: this.getHeaders()
+                    });
+                    return await response.json();
+                } catch (error) {
+                    return { success: false, products: [] };
+                }
+            }
+
+            // Méthodes génériques HTTP
+            async get(endpoint) {
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        method: 'GET',
+                        headers: this.getHeaders()
+                    });
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    console.error('Erreur GET:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            async post(endpoint, data = {}) {
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        method: 'POST',
+                        headers: this.getHeaders(),
+                        body: JSON.stringify(data)
+                    });
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    console.error('Erreur POST:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            async put(endpoint, data = {}) {
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        method: 'PUT',
+                        headers: this.getHeaders(),
+                        body: JSON.stringify(data)
+                    });
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    console.error('Erreur PUT:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            async delete(endpoint) {
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        method: 'DELETE',
+                        headers: this.getHeaders()
+                    });
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    console.error('Erreur DELETE:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            async updateProfile(userData) {
+                try {
+                    const response = await fetch(`${this.baseURL}/users/profile`, {
+                        method: 'PUT',
+                        headers: this.getHeaders(),
+                        body: JSON.stringify(userData)
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success && data.data?.user) {
+                        localStorage.setItem('user', JSON.stringify(data.data.user));
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error('Erreur updateProfile:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            logout() {
+                this.token = null;
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+            }
+        }
+
+        // Variables globales
+        let apiService;
+        let serverAvailable = false;
+        
+        // Initialisation de l'API Service
+        try {
+            apiService = new APIService();
+            console.log('API Service initialisé');
+        } catch (error) {
+            console.error('Erreur lors de l\'initialisation de l\'API Service:', error);
+            apiService = {
+                login: () => Promise.resolve({ success: false, message: 'Service non disponible' }),
+                register: () => Promise.resolve({ success: false, message: 'Service non disponible' }),
+                logout: () => {},
+                getProducts: () => Promise.resolve({ success: false, products: [] }),
+                waitForConnection: () => Promise.resolve(false)
+            };
+        }
+        
+        // Base de données simulée (fallback en mode offline)
+        const mockProducts = [
+            {
+                id: 1,
+                title: "Nike Air Jordan 1 Retro High OG",
+                category: "Baskets",
+                price: 350,
+                condition: "Excellent",
+                seller: "SneakerCollector",
+                rating: 4.9,
+                description: "Paire authentique de Air Jordan 1 en excellent état, portée seulement 2 fois. Boîte d'origine incluse.",
+                shipping: 15,
+                image: null // L'image sera générée dynamiquement
+            },
+            {
+                id: 2,
+                title: "Figurine Star Wars Boba Fett Vintage",
+                category: "Figurines",
+                price: 450,
+                condition: "Neuf",
+                seller: "VintageGeek",
+                rating: 5.0,
+                description: "Figurine Boba Fett originale de 1979, jamais déballée. Pièce de collection rare.",
+                shipping: 10,
+                image: null // L'image sera générée dynamiquement
+            },
+            {
+                id: 3,
+                title: "Poster Pulp Fiction dédicacé",
+                category: "Posters",
+                price: 890,
+                condition: "Excellent",
+                seller: "CinemaCollector",
+                rating: 4.8,
+                description: "Poster original du film Pulp Fiction signé par Quentin Tarantino. Certificat d'authenticité inclus.",
+                shipping: 20,
+                image: null // L'image sera générée dynamiquement
+            },
+            {
+                id: 4,
+                title: "Cassette V2000 Retour vers le Futur",
+                category: "Cassettes",
+                price: 125,
+                condition: "Bon",
+                seller: "RetroMovies",
+                rating: 4.5,
+                description: "Cassette V2000 originale du film Retour vers le Futur. Fonctionne parfaitement.",
+                shipping: 8,
+                image: null // L'image sera générée dynamiquement
+            },
+            {
+                id: 5,
+                title: "Adidas Yeezy Boost 350 V2",
+                category: "Baskets",
+                price: 420,
+                condition: "Neuf",
+                seller: "SneakerCollector",
+                rating: 4.9,
+                description: "Yeezy 350 V2 neuves jamais portées. Étiquettes d'origine et reçu inclus.",
+                shipping: 15,
+                image: null // L'image sera générée dynamiquement
+            },
+            {
+                id: 6,
+                title: "Figurine Han Solo Kenner 1977",
+                category: "Figurines",
+                price: 280,
+                condition: "Excellent",
+                seller: "VintageGeek",
+                rating: 5.0,
+                description: "Figurine Han Solo première édition Kenner 1977. État exceptionnel.",
+                shipping: 10,
+                image: null // L'image sera générée dynamiquement
+            }
+        ];
+
+        let currentUser = null;
+        let currentConversation = null;
+        let filteredProducts = [...mockProducts];
+        let selectedProduct = null;
+        let registeredUsers = []; // Base de données des utilisateurs inscrits
+        let userFavorites = []; // Liste des favoris de l'utilisateur
+        let userPurchases = []; // Liste des achats de l'utilisateur
+        let conversations = []; // Conversations avec IA/vendeurs
+
+        // Fonction pour afficher les notifications
+        function showNotification(message, type = 'info') {
+            const alertClass = {
+                'success': 'alert-success',
+                'error': 'alert-danger',
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            }[type] || 'alert-info';
+            
+            const notification = document.createElement('div');
+            notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Initialisation (sera appelée à la fin)
+
+        // Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            const pageElement = document.getElementById(pageName + 'Page');
+            if (pageElement) {
+                pageElement.classList.remove('hidden');
+                
+                // Charger les données spécifiques à la page
+                switch(pageName) {
+                    case 'catalog':
+                        loadCatalog();
+                        break;
+                    case 'dashboard':
+                        loadDashboard();
+                        break;
+                    case 'sales':
+                        loadSales();
+                        break;
+                    case 'shops':
+                        loadShops();
+                        break;
+                    case 'purchases':
+                        loadPurchases();
+                        break;
+                    case 'favorites':
+                        loadFavorites();
+                        break;
+                    case 'chat':
+                        loadConversations();
+                        break;
+                    case 'admin':
+                        loadAdminData();
+                        break;
+                }
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Gestion des modals
+        function showModal(modalId) {
+            const modal = new bootstrap.Modal(document.getElementById(modalId));
+            modal.show();
+        }
+
+        // Authentification
+        async function login(event) {
+            event.preventDefault();
+            const form = event.target;
+            const email = form.querySelector('input[type="email"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+            
+            try {
+                const result = await apiService.login({ email, password });
+                
+                if (result.success) {
+                    currentUser = result.data.user;
+                    
+                    document.getElementById('authButtons').classList.add('hidden');
+                    document.getElementById('userMenu').classList.remove('hidden');
+                    document.getElementById('userName').textContent = currentUser.name;
+                    
+                    // Charger les conversations de l'utilisateur
+                    loadConversationsFromStorage();
+                    
+                    // Mettre à jour les informations personnelles dans les paramètres
+                    updatePersonalInfoFields();
+                    
+                    if (currentUser.role === 'admin') {
+                        document.getElementById('adminLink').classList.remove('hidden');
+                    }
+                    
+                    bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+                    showNotification('Connexion réussie !', 'success');
+                    
+                    // Vider les champs du formulaire
+                    form.reset();
+                } else {
+                    // Afficher l'erreur retournée par le serveur
+                    showNotification(result.message || result.error || 'Erreur de connexion', 'error');
+                }
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        }
+
+        async function register(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Récupérer tous les inputs avec names corrects
+            const nameInput = form.querySelector('input[type="text"]');
+            const emailInput = form.querySelector('input[type="email"]');
+            const passwordInput = form.querySelector('input[type="password"]');
+            
+            // Vérifier que tous les champs sont remplis
+            if (!nameInput || !nameInput.value.trim()) {
+                showNotification('Veuillez entrer un nom d\'utilisateur', 'error');
+                return;
+            }
+            if (!emailInput || !emailInput.value.trim()) {
+                showNotification('Veuillez entrer un email', 'error');
+                return;
+            }
+            if (!passwordInput || !passwordInput.value.trim()) {
+                showNotification('Veuillez entrer un mot de passe', 'error');
+                return;
+            }
+            
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            try {
+                // Envoyer avec 'name' que le backend convertira en 'username'
+                const result = await apiService.register({ name, email, password });
+                
+                if (result.success) {
+                    currentUser = result.data.user;
+                    
+                    document.getElementById('authButtons').classList.add('hidden');
+                    document.getElementById('userMenu').classList.remove('hidden');
+                    document.getElementById('userName').textContent = currentUser.username || currentUser.name;
+                    
+                    // Charger les conversations de l'utilisateur (vides pour un nouvel utilisateur)
+                    loadConversationsFromStorage();
+                    
+                    bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+                    showNotification('Inscription réussie ! Vous êtes maintenant connecté.', 'success');
+                    
+                    // Vider les champs du formulaire
+                    form.reset();
+                    
+                    updatePersonalInfoFields();
+                } else {
+                    // Afficher l'erreur retournée par le serveur
+                    showNotification(result.message || result.error || 'Erreur lors de l\'inscription', 'error');
+                }
+            } catch (error) {
+                showNotification(error.message || 'Erreur lors de l\'inscription', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            conversations = [];
+            currentConversation = null;
+            document.getElementById('authButtons').classList.remove('hidden');
+            document.getElementById('userMenu').classList.add('hidden');
+            document.getElementById('adminLink').classList.add('hidden');
+            showPage('home');
+            apiService.logout();
+            showNotification('Déconnexion réussie !', 'success');
+        }
+
+        // Chargement des produits
+        async function loadNewProducts() {
+            try {
+                const result = await apiService.getProducts({ 
+                    sortBy: 'createdAt', 
+                    sortOrder: 'desc', 
+                    limit: 4 
+                });
+                
+                if (result.success) {
+                    const container = document.getElementById('newProducts');
+                    container.innerHTML = result.data.products.map(product => createProductCard(product)).join('');
+                }
+            } catch (error) {
+                console.error('Erreur chargement nouveaux produits:', error);
+            }
+        }
+
+        async function loadCatalogProducts() {
+            try {
+                const filters = getCurrentFilters();
+                console.log('🔍 Filtres envoyés à l\'API:', filters);
+                
+                const result = await apiService.getProducts(filters);
+                console.log('📦 Réponse API:', result);
+                
+                if (result.success) {
+                    console.log(`✅ ${result.data.products.length} produits reçus:`, result.data.products);
+                    
+                    const container = document.getElementById('catalogProducts');
+                    if (container) {
+                        if (result.data.products.length === 0) {
+                            container.innerHTML = '<div class="col-12"><div class="alert alert-info">Aucun produit trouvé avec ces critères</div></div>';
+                        } else {
+                            container.innerHTML = result.data.products.map(product => createProductCard(product)).join('');
+                        }
+                        updateProductCount(result.data.products.length);
+                    }
+                } else {
+                    console.error('❌ Échec de la requête:', result);
+                }
+            } catch (error) {
+                console.error('❌ Erreur chargement catalogue:', error);
+                const container = document.getElementById('catalogProducts');
+                if (container) {
+                    container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">Erreur lors du chargement des produits.</p></div>';
+                }
+            }
+        }
+
+        // Fonction helper pour récupérer les filtres actuels
+        function getCurrentFilters() {
+            const categoryElement = document.querySelector('input[name="category"]:checked');
+            const conditionElement = document.querySelector('input[name="condition"]:checked');
+            const priceElement = document.getElementById('priceRange');
+            const sortElement = document.getElementById('sortBy');
+            const searchElement = document.getElementById('searchInput');
+            
+            const filters = {
+                category: categoryElement && categoryElement.value !== 'all' && categoryElement.value !== 'undefined' ? categoryElement.value : undefined,
+                condition: conditionElement && conditionElement.value !== 'all' && conditionElement.value !== 'undefined' ? conditionElement.value : undefined,
+                maxPrice: priceElement && priceElement.value && priceElement.value !== 'undefined' ? parseFloat(priceElement.value) : undefined,
+                sortBy: sortElement ? sortElement.value.split(':')[0] : 'createdAt',
+                sortOrder: sortElement ? sortElement.value.split(':')[1] : 'desc',
+                search: searchElement && searchElement.value && searchElement.value.trim() !== '' && searchElement.value !== 'undefined' ? searchElement.value.trim() : undefined
+            };
+            
+            console.log('🧐 Filtres détectés:', {
+                categoryElement: categoryElement?.value,
+                conditionElement: conditionElement?.value, 
+                priceElement: priceElement?.value,
+                sortElement: sortElement?.value,
+                searchElement: searchElement?.value
+            });
+            
+            return filters;
+        }
+
+        function createProductCard(product) {
+            const isNew = new Date() - new Date(product.createdAt) < 7 * 24 * 60 * 60 * 1000; // 7 jours
+            const imageUrl = product.images && product.images.length > 0 
+                ? product.images[0] 
+                : 'https://via.placeholder.com/300x200?text=Image+non+disponible';
+            
+            return `
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card" onclick="showProductDetail('${product.id}')">
+                        ${isNew ? '<span class="badge badge-new">Nouveau</span>' : ''}
+                        <img src="${imageUrl}" class="card-img-top" alt="${product.title}">
+                        <div class="card-body">
+                            <h5 class="card-title">${product.title}</h5>
+                            <p class="text-muted">${product.category}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">${product.price}€</span>
+                                <span class="badge bg-success">${product.condition}</span>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Par ${product.sellerName || 'Vendeur'}</small>
+                                <span class="seller-rating ms-2">
+                                    ${'★'.repeat(Math.floor(product.rating || 5))} ${product.rating || 5}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showProductDetail(productId) {
+            selectedProduct = mockProducts.find(p => p.id === productId);
+            if (selectedProduct) {
+                document.getElementById('productDetailTitle').textContent = selectedProduct.title;
+                document.getElementById('productDetailImage').src = selectedProduct.image || generateProductImage(selectedProduct);
+                document.getElementById('productDetailCategory').textContent = selectedProduct.category;
+                document.getElementById('productDetailCondition').textContent = selectedProduct.condition;
+                document.getElementById('productDetailPrice').textContent = selectedProduct.price + '€';
+                document.getElementById('productDetailSeller').textContent = selectedProduct.seller;
+                document.getElementById('productDetailRating').innerHTML = '★'.repeat(Math.floor(selectedProduct.rating)) + ' ' + selectedProduct.rating;
+                document.getElementById('productDetailDescription').textContent = selectedProduct.description;
+                document.getElementById('productDetailShipping').textContent = selectedProduct.shipping + '€';
+                
+                // Mettre à jour les boutons
+                updateProductDetailButtons();
+                
+                showPage('productDetail');
+            }
+        }
+
+        function updateProductDetailButtons() {
+            if (selectedProduct) {
+                // Vérifier si l'article est dans les favoris
+                const isFavorite = userFavorites.some(fav => fav.id === selectedProduct.id);
+                
+                // Vérifier si l'article a déjà été acheté
+                const isPurchased = userPurchases.some(purchase => purchase.product.id === selectedProduct.id);
+                
+                // Mettre à jour le bouton d'achat
+                const buyButton = document.querySelector('#productDetailPage .btn-primary.btn-lg');
+                if (buyButton) {
+                    if (isPurchased) {
+                        buyButton.innerHTML = '<i class="fas fa-check"></i> Déjà acheté';
+                        buyButton.className = 'btn btn-success btn-lg';
+                        buyButton.onclick = null;
+                    } else {
+                        buyButton.innerHTML = '<i class="fas fa-shopping-cart"></i> Acheter maintenant';
+                        buyButton.className = 'btn btn-primary btn-lg';
+                        buyButton.onclick = addToCart;
+                    }
+                }
+                
+                // Mettre à jour le bouton de favoris
+                const favoriteButton = document.querySelector('#productDetailPage .btn-outline-secondary');
+                if (favoriteButton) {
+                    if (isFavorite) {
+                        favoriteButton.innerHTML = '<i class="fas fa-heart"></i> Retirer des favoris';
+                        favoriteButton.className = 'btn btn-danger';
+                    } else {
+                        favoriteButton.innerHTML = '<i class="far fa-heart"></i> Ajouter aux favoris';
+                        favoriteButton.className = 'btn btn-outline-secondary';
+                    }
+                }
+            }
+        }
+
+        function filterByCategory(category) {
+            // Créer ou mettre à jour un input radio caché pour la catégorie
+            let categoryInput = document.querySelector('input[name="category"]:checked');
+            if (categoryInput) {
+                categoryInput.checked = false;
+            }
+            
+            // Créer un input radio temporaire pour la catégorie sélectionnée
+            let targetInput = document.querySelector(`input[name="category"][value="${category}"]`);
+            if (!targetInput) {
+                targetInput = document.createElement('input');
+                targetInput.type = 'radio';
+                targetInput.name = 'category';
+                targetInput.value = category;
+                targetInput.style.display = 'none';
+                document.body.appendChild(targetInput);
+            }
+            targetInput.checked = true;
+            
+            // Recharger le catalogue avec le nouveau filtre
+            loadCatalogProducts();
+            showPage('catalog');
+        }
+
+        function applyFilters() {
+            // Appeler loadCatalogProducts qui utilisera les filtres avec l'API
+            loadCatalogProducts();
+            updatePriceValue();
+        }
+
+        async function loadCatalog() {
+            console.log('🔄 Chargement du catalogue depuis l\'API...');
+            try {
+                // Charger depuis l'API au lieu des mockProducts
+                await loadCatalogProducts();
+            } catch (error) {
+                console.error('❌ Erreur chargement catalogue:', error);
+                // Fallback sur mockProducts en cas d'erreur
+                const container = document.getElementById('catalogProducts');
+                if (container && mockProducts && mockProducts.length > 0) {
+                    console.log('⚠️ Utilisation du fallback mockProducts');
+                    filteredProducts = [...mockProducts];
+                    displayProducts(filteredProducts);
+                }
+            }
+        }
+
+        function resetFilters() {
+            // Réinitialiser tous les filtres radio
+            const categoryInputs = document.querySelectorAll('input[name="category"]');
+            const conditionInputs = document.querySelectorAll('input[name="condition"]');
+            
+            categoryInputs.forEach(input => input.checked = false);
+            conditionInputs.forEach(input => input.checked = false);
+            
+            // Réinitialiser les autres filtres
+            const priceRange = document.getElementById('priceRange');
+            const searchInput = document.getElementById('searchInput');
+            const sortBy = document.getElementById('sortBy');
+            
+            if (priceRange) priceRange.value = '1000'; // Prix max élevé pour voir tous les produits
+            if (searchInput) searchInput.value = '';
+            if (sortBy) sortBy.value = 'recent';
+            
+            updatePriceValue();
+            
+            // Recharger le catalogue depuis l'API
+            loadCatalogProducts();
+        }
+
+        function updatePriceValue() {
+            const priceRange = document.getElementById('priceRange');
+            const priceValue = document.getElementById('priceValue');
+            
+            if (priceRange && priceValue) {
+                priceValue.textContent = priceRange.value + '€';
+            }
+        }
+
+        function updateProductCount() {
+            const count = filteredProducts.length;
+            const countElement = document.getElementById('productCount');
+            if (countElement) {
+                countElement.textContent = `(${count} articles)`;
+            }
+        }
+
+        function applySorting() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            switch(sortBy) {
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => b.rating - a.rating);
+                    break;
+                default:
+                    filteredProducts.sort((a, b) => b.id - a.id);
+            }
+            
+            loadCatalogProducts();
+        }
+
+        function searchProducts(event) {
+            event.preventDefault();
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredProducts = mockProducts.filter(product => 
+                product.title.toLowerCase().includes(query) ||
+                product.description.toLowerCase().includes(query) ||
+                product.category.toLowerCase().includes(query)
+            );
+            
+            loadCatalogProducts();
+            showPage('catalog');
+        }
+
+        function loadDashboard() {
+            const recommendations = document.getElementById('recommendations');
+            if (recommendations) {
+                recommendations.innerHTML = mockProducts.slice(0, 3).map(product => createProductCard(product)).join('');
+            }
+            
+            const recentActivity = document.getElementById('recentActivity');
+            if (recentActivity) {
+                recentActivity.innerHTML = `
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Nouvel article ajouté</h6>
+                            <small>Il y a 3 jours</small>
+                        </div>
+                        <p class="mb-1">Nike Air Jordan 1 Retro High OG</p>
+                        <small>En attente de validation</small>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Vente réalisée</h6>
+                            <small>Il y a 1 semaine</small>
+                        </div>
+                        <p class="mb-1">Figurine Star Wars Boba Fett</p>
+                        <small>Vendue pour 450€</small>
+                    </div>
+                `;
+            }
+        }
+
+        function loadSales() {
+            loadSellerProducts();
+        }
+
+        async function loadSellerProducts() {
+            if (!currentUser) {
+                console.log('⚠️ Pas d\'utilisateur connecté');
+                return;
+            }
+
+            try {
+                // Récupérer tous les produits du vendeur
+                const response = await apiService.get(`/products/seller/${currentUser.id}`);
+
+                if (response.success && response.data && response.data.products) {
+                    const products = response.data.products;
+                    
+                    // Séparer les produits par statut
+                    const approvedProducts = products.filter(p => p.status === 'approved' || p.status === 'available');
+                    const soldProducts = products.filter(p => p.status === 'sold');
+
+                    // Afficher les produits en vente
+                    const onSaleContainer = document.getElementById('onSaleProducts');
+                    if (onSaleContainer) {
+                        if (approvedProducts.length > 0) {
+                            onSaleContainer.innerHTML = approvedProducts.map(product => createProductCard(product)).join('');
+                        } else {
+                            onSaleContainer.innerHTML = '<div class="col-12"><p class="text-muted">Aucun article en vente. Cliquez sur "+ Ajouter un article" pour commencer !</p></div>';
+                        }
+                    }
+
+                    // Afficher les produits vendus
+                    const soldContainer = document.getElementById('soldProducts');
+                    if (soldContainer) {
+                        if (soldProducts.length > 0) {
+                            soldContainer.innerHTML = soldProducts.map(product => createSoldProductCard(product)).join('');
+                        } else {
+                            soldContainer.innerHTML = '<div class="col-12"><p class="text-muted">Aucun article vendu</p></div>';
+                        }
+                    }
+                } else {
+                    console.error('❌ Erreur chargement produits:', response.error);
+                }
+            } catch (error) {
+                console.error('❌ Erreur chargement produits vendeur:', error);
+            }
+        }
+
+        // Créer une carte pour un produit en attente
+        function createPendingProductCard(product) {
+            return `
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <img src="${product.image}" class="card-img-top" alt="${product.title}">
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2">⏳ En attente de validation</span>
+                            <h5 class="card-title">${product.title}</h5>
+                            <p class="card-text text-truncate">${product.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">${product.price}€</span>
+                                <small class="text-muted">${product.category}</small>
+                            </div>
+                            <small class="text-muted d-block mt-2">Soumis le ${new Date(product.createdAt).toLocaleDateString('fr-FR')}</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Créer une carte pour un produit vendu
+        function createSoldProductCard(product) {
+            return `
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 opacity-75">
+                        <img src="${product.image}" class="card-img-top" alt="${product.title}">
+                        <div class="card-body">
+                            <span class="badge bg-success mb-2">✅ Vendu</span>
+                            <h5 class="card-title">${product.title}</h5>
+                            <p class="card-text text-truncate">${product.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">${product.price}€</span>
+                                <small class="text-muted">${product.category}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadShops() {
+            const shopsList = document.getElementById('shopsList');
+            if (shopsList) {
+                shopsList.innerHTML = `
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Ma Boutique Vintage</h5>
+                                <p class="text-muted">Spécialisée dans les objets des années 80-90</p>
+                                <div class="d-flex justify-content-between">
+                                    <small>12 articles</small>
+                                    <small>4.8 ★</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function loadPurchases() {
+            const currentPurchases = document.getElementById('currentPurchasesList');
+            const completedPurchases = document.getElementById('completedPurchasesList');
+            
+            if (currentPurchases && currentUser) {
+                if (userPurchases.length === 0) {
+                    currentPurchases.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Aucun achat pour le moment</h4>
+                            <p class="text-muted">Vos achats apparaîtront ici une fois effectués.</p>
+                            <button class="btn btn-primary" onclick="showPage('catalog')">Découvrir les produits</button>
+                        </div>
+                    `;
+                } else {
+                    currentPurchases.innerHTML = userPurchases.slice(-3).map(purchase => createPurchaseCard(purchase)).join('');
+                }
+            }
+            
+            if (completedPurchases && userPurchases.length > 3) {
+                completedPurchases.innerHTML = userPurchases.slice(0, -3).map(purchase => createPurchaseCard(purchase)).join('');
+            }
+        }
+
+        function createPurchaseCard(purchase) {
+            return `
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <img src="${purchase.product.image}" class="card-img-top" alt="${purchase.product.title}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">${purchase.product.title}</h5>
+                            <p class="text-muted">${purchase.product.seller}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">${purchase.total}€</span>
+                                <span class="badge bg-success">${purchase.status}</span>
+                            </div>
+                            <small class="text-muted">Acheté le ${purchase.date}</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadFavorites() {
+            const favoritesList = document.getElementById('favoritesList');
+            if (favoritesList && currentUser) {
+                if (userFavorites.length === 0) {
+                    favoritesList.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Aucun favori pour le moment</h4>
+                            <p class="text-muted">Ajoutez des articles à vos favoris pour les retrouver facilement ici.</p>
+                            <button class="btn btn-primary" onclick="showPage('catalog')">Explorer le catalogue</button>
+                        </div>
+                    `;
+                } else {
+                    favoritesList.innerHTML = userFavorites.map(favorite => createFavoriteCard(favorite)).join('');
+                }
+            }
+        }
+
+        function createFavoriteCard(favorite) {
+            return `
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card">
+                        <img src="${favorite.image}" class="card-img-top" alt="${favorite.title}" onclick="showProductDetail(${favorite.id})" style="cursor: pointer;">
+                        <div class="card-body">
+                            <h5 class="card-title">${favorite.title}</h5>
+                            <p class="text-muted">${favorite.category}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">${favorite.price}€</span>
+                                <span class="badge bg-success">${favorite.condition}</span>
+                            </div>
+                            <div class="mt-2 d-flex justify-content-between">
+                                <small class="text-muted">Ajouté le ${favorite.addedDate}</small>
+                                <button class="btn btn-sm btn-outline-danger" onclick="removeFromFavorites(${favorite.id})">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <button class="btn btn-primary btn-sm w-100" onclick="showProductDetail(${favorite.id})">Voir l'article</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function removeFromFavorites(productId) {
+            userFavorites = userFavorites.filter(fav => fav.id !== productId);
+            loadFavorites();
+            alert('Article retiré de vos favoris.');
+        }
+
+        function loadConversations() {
+            const conversationList = document.getElementById('conversationList');
+            if (conversationList && currentUser) {
+                let conversationHTML = '';
+                
+                // Trier les conversations par dernière activité
+                const sortedConversations = [...conversations].sort((a, b) => 
+                    new Date(b.lastActivity) - new Date(a.lastActivity)
+                );
+                
+                // Ajouter les conversations existantes
+                sortedConversations.forEach(conv => {
+                    const lastMessage = conv.messages[conv.messages.length - 1];
+                    const isActive = currentConversation === conv.id ? 'active' : '';
+                    conversationHTML += `
+                        <div class="list-group-item conversation-item ${isActive}" onclick="selectConversationById(${conv.id}, this)">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">${conv.seller}</h6>
+                                <small>${lastMessage.time}</small>
+                            </div>
+                            <p class="mb-1 text-truncate">${lastMessage.message}</p>
+                            <small class="text-muted">Article: ${conv.productTitle}</small>
+                        </div>
+                    `;
+                });
+                
+                // Message si aucune conversation
+                if (conversations.length === 0) {
+                    conversationHTML = `
+                        <div class="list-group-item text-center text-muted py-4">
+                            <i class="fas fa-comments fa-2x mb-2"></i>
+                            <p>Aucune conversation pour le moment</p>
+                            <small>Contactez un vendeur pour commencer à discuter !</small>
+                        </div>
+                    `;
+                }
+                
+                conversationList.innerHTML = conversationHTML;
+            }
+        }
+
+        function selectConversation(id) {
+            currentConversation = id;
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.conversation-item').classList.add('active');
+            
+            document.getElementById('chatHeader').textContent = id === 1 ? 'SneakerCollector' : 'VintageGeek';
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="chat-message received">
+                    <p>Bonjour, l'article est-il toujours disponible ?</p>
+                    <small class="text-muted">Il y a 2h</small>
+                </div>
+                <div class="chat-message sent">
+                    <p>Oui, il est toujours disponible !</p>
+                    <small class="text-muted">Il y a 1h</small>
+                </div>
+            `;
+        }
+
+        function selectConversationById(conversationId, clickedElement = null) {
+            const conversation = conversations.find(conv => conv.id === conversationId);
+            if (!conversation) return;
+            
+            currentConversation = conversationId;
+            
+            // Mettre en surbrillance la conversation active
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Si un élément a été cliqué, le mettre en surbrillance
+            if (clickedElement) {
+                const conversationItem = clickedElement.closest('.conversation-item');
+                if (conversationItem) {
+                    conversationItem.classList.add('active');
+                }
+            } else {
+                // Sinon, trouver l'élément correspondant par son onclick
+                const targetElement = document.querySelector(`[onclick*="selectConversationById(${conversationId})"]`);
+                if (targetElement) {
+                    targetElement.classList.add('active');
+                }
+            }
+            
+            // Mettre à jour l'en-tête du chat
+            document.getElementById('chatHeader').textContent = conversation.seller;
+            
+            // Afficher les messages
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = conversation.messages.map(msg => `
+                <div class="chat-message ${msg.sender === 'user' ? 'sent' : 'received'}">
+                    <p>${msg.message}</p>
+                    <small class="text-muted">${msg.time}</small>
+                </div>
+            `).join('');
+            
+            // Faire défiler vers le bas
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message && currentConversation && currentUser) {
+                const chatMessages = document.getElementById('chatMessages');
+                
+                // Ajouter le message de l'utilisateur
+                const messageElement = document.createElement('div');
+                messageElement.className = 'chat-message sent';
+                messageElement.innerHTML = `
+                    <p>${message}</p>
+                    <small class="text-muted">À l'instant</small>
+                `;
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                input.value = '';
+                
+                // Ajouter à la conversation active
+                const conversation = conversations.find(conv => conv.id === currentConversation);
+                if (conversation) {
+                    conversation.messages.push({
+                        sender: 'user',
+                        message: message,
+                        time: 'À l\'instant'
+                    });
+                    conversation.lastActivity = new Date().toISOString();
+                    saveConversations();
+                    updateConversationPreview(conversation.id, message, 'À l\'instant');
+                }
+                
+                // ⚠️ DÉSACTIVÉ : Les réponses automatiques ne sont plus utilisées
+                // Le chat en temps réel avec WebSocket est maintenant actif
+                // Les messages sont échangés entre vrais utilisateurs uniquement
+                // setTimeout(() => {
+                //     generateSellerResponse(message, chatMessages);
+                // }, 1000 + Math.random() * 2000);
+            }
+        }
+
+        function generateSellerResponse(userMessage, chatMessages) {
+            const responses = {
+                // Réponses pour les questions sur la disponibilité
+                'disponible|dispo|encore|toujours': [
+                    "Oui, l'article est toujours disponible ! Vous pouvez passer commande quand vous voulez.",
+                    "Tout à fait, il est encore dispo. Livraison possible sous 48h.",
+                    "Oui, personne ne l'a encore réservé. Intéressé(e) ?"
+                ],
+                
+                // Réponses pour les questions sur l'état
+                'état|condition|usure|défaut': [
+                    "L'article est en excellent état, comme mentionné dans l'annonce. Je peux vous envoyer plus de photos si besoin.",
+                    "Aucun défaut visible, je l'ai très bien conservé. Vous pouvez acheter en toute confiance.",
+                    "Il est vraiment comme neuf ! J'y fais très attention."
+                ],
+                
+                // Réponses pour les questions sur le prix
+                'prix|coût|cher|négocier|réduction': [
+                    "Le prix est fixe, désolé. C'est déjà un prix très correct pour cette pièce rare !",
+                    "Je peux faire un petit geste si vous prenez plusieurs articles 😊",
+                    "C'est le prix du marché pour cet article en si bon état."
+                ],
+                
+                // Réponses pour les questions sur la livraison
+                'livraison|expédition|envoyer|transport': [
+                    "J'expédie sous 24h en colissimo suivi. Très bien emballé !",
+                    "Livraison rapide et sécurisée, je fais toujours très attention à l'emballage.",
+                    "Pas de souci pour la livraison, j'ai l'habitude d'expédier ce genre d'articles."
+                ],
+                
+                // Réponses par défaut
+                'default': [
+                    "Merci pour votre message ! N'hésitez pas si vous avez d'autres questions.",
+                    "Je reste à votre disposition pour toute information complémentaire 👍",
+                    "Pas de problème, je suis là pour vous renseigner !",
+                    "Excellente question ! Que puis-je vous dire d'autre sur cet article ?"
+                ]
+            };
+            
+            // Trouver une réponse appropriée
+            let selectedResponse = null;
+            const lowerMessage = userMessage.toLowerCase();
+            
+            for (const [pattern, responseList] of Object.entries(responses)) {
+                if (pattern !== 'default' && new RegExp(pattern, 'i').test(lowerMessage)) {
+                    selectedResponse = responseList[Math.floor(Math.random() * responseList.length)];
+                    break;
+                }
+            }
+            
+            // Utiliser une réponse par défaut si aucune correspondance
+            if (!selectedResponse) {
+                selectedResponse = responses.default[Math.floor(Math.random() * responses.default.length)];
+            }
+            
+            // Ajouter la réponse du vendeur
+            const responseElement = document.createElement('div');
+            responseElement.className = 'chat-message received';
+            responseElement.innerHTML = `
+                <p>${selectedResponse}</p>
+                <small class="text-muted">À l'instant</small>
+            `;
+            chatMessages.appendChild(responseElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Ajouter à la conversation
+            const conversation = conversations.find(conv => conv.id === currentConversation);
+            if (conversation) {
+                conversation.messages.push({
+                    sender: 'seller',
+                    message: selectedResponse,
+                    time: 'À l\'instant'
+                });
+                conversation.lastActivity = new Date().toISOString();
+                saveConversations();
+                updateConversationPreview(conversation.id, selectedResponse, 'À l\'instant');
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function loadNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            if (notificationsList) {
+                notificationsList.innerHTML = `
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">🎉 Nouvel article correspondant à vos intérêts</h6>
+                            <small>Il y a 1h</small>
+                        </div>
+                        <p class="mb-1">Nike Air Max 90 Vintage vient d'être ajouté</p>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">💬 Nouveau message</h6>
+                            <small>Il y a 2h</small>
+                        </div>
+                        <p class="mb-1">SneakerCollector vous a envoyé un message</p>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">✅ Article validé</h6>
+                            <small>Hier</small>
+                        </div>
+                        <p class="mb-1">Votre figurine Boba Fett est maintenant en ligne</p>
+                    </div>
+                `;
+            }
+        }
+
+        function loadAdminData() {
+            const adminProductsTable = document.getElementById('adminProductsTable');
+            if (adminProductsTable) {
+                adminProductsTable.innerHTML = mockProducts.map(product => `
+                    <tr>
+                        <td>${product.title}</td>
+                        <td>${product.seller}</td>
+                        <td>${product.price}€</td>
+                        <td><span class="badge bg-success">Validé</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning">Modifier</button>
+                            <button class="btn btn-sm btn-danger">Supprimer</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            const adminUsersTable = document.getElementById('adminUsersTable');
+            if (adminUsersTable) {
+                adminUsersTable.innerHTML = `
+                    <tr>
+                        <td>Jean Dupont</td>
+                        <td>jean.dupont@email.com</td>
+                        <td>15/01/2025</td>
+                        <td>12</td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Voir profil</button>
+                            <button class="btn btn-sm btn-warning">Suspendre</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Marie Martin</td>
+                        <td>marie.martin@email.com</td>
+                        <td>10/01/2025</td>
+                        <td>8</td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Voir profil</button>
+                            <button class="btn btn-sm btn-warning">Suspendre</button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showAdminSection(section) {
+            document.querySelectorAll('.admin-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).classList.remove('hidden');
+            
+            document.querySelectorAll('.admin-sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Fonctions pour les actions produits
+        function addToCart() {
+            if (!currentUser) {
+                alert('Vous devez être connecté pour acheter un article.');
+                showModal('loginModal');
+                return;
+            }
+            
+            if (selectedProduct) {
+                // Créer l'objet d'achat
+                const purchase = {
+                    id: Date.now(),
+                    product: {...selectedProduct},
+                    date: new Date().toLocaleDateString('fr-FR'),
+                    status: 'Acheté',
+                    total: selectedProduct.price + selectedProduct.shipping
+                };
+                
+                // Ajouter à l'historique des achats
+                userPurchases.push(purchase);
+                
+                // Retirer des favoris si présent
+                userFavorites = userFavorites.filter(fav => fav.id !== selectedProduct.id);
+                
+                alert(`Achat confirmé ! ${selectedProduct.title} pour ${purchase.total}€ (frais de port inclus)`);
+                
+                // Rediriger vers la page des achats
+                showPage('purchases');
+            }
+        }
+
+        function contactSeller() {
+            if (!currentUser) {
+                showNotification('Vous devez être connecté pour contacter un vendeur.', 'error');
+                showModal('loginModal');
+                return;
+            }
+            
+            if (selectedProduct) {
+                // Créer ou trouver la conversation avec le vendeur
+                let conversation = conversations.find(conv => 
+                    conv.seller === selectedProduct.seller && conv.productId === selectedProduct.id
+                );
+                
+                if (!conversation) {
+                    conversation = {
+                        id: Date.now(),
+                        seller: selectedProduct.seller,
+                        productId: selectedProduct.id,
+                        productTitle: selectedProduct.title,
+                        messages: [
+                            {
+                                sender: 'seller',
+                                message: `Bonjour ! Je vois que vous vous intéressez à mon article "${selectedProduct.title}". N'hésitez pas si vous avez des questions !`,
+                                time: 'Il y a quelques instants'
+                            }
+                        ],
+                        lastActivity: new Date().toISOString()
+                    };
+                    conversations.push(conversation);
+                    saveConversations();
+                }
+                
+                currentConversation = conversation.id;
+                showPage('chat');
+                addConversationToList(conversation);
+                setTimeout(() => selectConversationById(conversation.id), 100);
+                showNotification('Conversation créée avec ' + selectedProduct.seller, 'success');
+            }
+        }
+
+        function saveConversations() {
+            if (currentUser) {
+                localStorage.setItem(`conversations_${currentUser.id}`, JSON.stringify(conversations));
+            }
+        }
+
+        function loadConversationsFromStorage() {
+            if (currentUser) {
+                const saved = localStorage.getItem(`conversations_${currentUser.id}`);
+                if (saved) {
+                    conversations = JSON.parse(saved);
+                }
+            }
+        }
+
+        function updateConversationPreview(conversationId, message, time) {
+            // Trouver l'élément de conversation dans la liste
+            const conversationItems = document.querySelectorAll('.conversation-item');
+            conversationItems.forEach(item => {
+                if (item.onclick && item.onclick.toString().includes(`selectConversationById(${conversationId}`)) {
+                    // Mettre à jour le dernier message affiché
+                    const messageElement = item.querySelector('.mb-1.text-truncate');
+                    const timeElement = item.querySelector('small');
+                    if (messageElement) {
+                        messageElement.textContent = message.length > 50 ? message.substring(0, 50) + '...' : message;
+                    }
+                    if (timeElement) {
+                        timeElement.textContent = time;
+                    }
+                    
+                    // Déplacer la conversation en haut de la liste
+                    const parent = item.parentNode;
+                    parent.insertBefore(item, parent.firstChild);
+                }
+            });
+        }
+
+        function addConversationToList(conversation) {
+            const conversationList = document.getElementById('conversationList');
+            if (!conversationList) return;
+            
+            // Vérifier si la conversation existe déjà
+            const existingItem = document.querySelector(`[onclick*="selectConversationById(${conversation.id}"]`);
+            if (existingItem) {
+                return; // La conversation existe déjà
+            }
+            
+            // Supprimer le message "aucune conversation" s'il existe
+            const emptyMessage = conversationList.querySelector('.text-muted');
+            if (emptyMessage && emptyMessage.textContent.includes('Aucune conversation')) {
+                conversationList.innerHTML = '';
+            }
+            
+            const lastMessage = conversation.messages[conversation.messages.length - 1];
+            const conversationHTML = `
+                <div class="list-group-item conversation-item active" onclick="selectConversationById(${conversation.id}, this)">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${conversation.seller}</h6>
+                        <small>${lastMessage.time}</small>
+                    </div>
+                    <p class="mb-1 text-truncate">${lastMessage.message}</p>
+                    <small class="text-muted">Article: ${conversation.productTitle}</small>
+                </div>
+            `;
+            
+            // Désactiver les autres conversations
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Ajouter la nouvelle conversation en haut
+            conversationList.insertAdjacentHTML('afterbegin', conversationHTML);
+        }
+
+        function addToWatchlist() {
+            if (!currentUser) {
+                alert('Vous devez être connecté pour ajouter aux favoris.');
+                showModal('loginModal');
+                return;
+            }
+            
+            if (selectedProduct) {
+                // Vérifier si déjà dans les favoris
+                const alreadyFavorite = userFavorites.some(fav => fav.id === selectedProduct.id);
+                
+                if (alreadyFavorite) {
+                    // Retirer des favoris
+                    userFavorites = userFavorites.filter(fav => fav.id !== selectedProduct.id);
+                    alert('Article retiré de vos favoris.');
+                } else {
+                    // Ajouter aux favoris
+                    userFavorites.push({...selectedProduct, addedDate: new Date().toLocaleDateString('fr-FR')});
+                    alert('Article ajouté à vos favoris !');
+                }
+                
+                // Mettre à jour l'icône du bouton
+                updateFavoriteButton();
+            }
+        }
+
+        function updateFavoriteButton() {
+            if (selectedProduct) {
+                const isFavorite = userFavorites.some(fav => fav.id === selectedProduct.id);
+                const heartIcon = document.querySelector('#productDetailPage .btn-outline-secondary i');
+                if (heartIcon) {
+                    heartIcon.className = isFavorite ? 'fas fa-heart' : 'fas fa-heart';
+                    heartIcon.parentElement.className = isFavorite ? 
+                        'btn btn-danger' : 'btn btn-outline-secondary';
+                }
+            }
+        }
+
+        // Fonctions pour les formulaires
+        async function addProduct(event) {
+            event.preventDefault();
+
+            // Récupérer les valeurs du formulaire
+            const title = document.getElementById('productTitle').value.trim();
+            const category = document.getElementById('productCategory').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const condition = document.getElementById('productCondition').value.trim();
+            const shipping = parseFloat(document.getElementById('productShipping').value);
+            const image = document.getElementById('productImage').value.trim();
+
+            try {
+                // Données à envoyer
+                const productData = {
+                    title,
+                    category,
+                    description,
+                    price,
+                    condition,
+                    shipping,
+                    image: image || undefined
+                };
+                
+                console.log('📤 Création produit:', productData);
+                
+                // Envoyer au backend
+                const response = await apiService.post('/products', productData);
+                
+                console.log('📥 Réponse création:', response);
+
+                if (response.success) {
+                    // Fermer le modal
+                    bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+                    
+                    // Réinitialiser le formulaire
+                    document.getElementById('addProductForm').reset();
+                    
+                    // Afficher un message de succès
+                    showNotification('success', '✅ Article créé et maintenant visible sur le site !');
+                    
+                    // Recharger les produits du vendeur
+                    await loadSellerProducts();
+                    
+                    // Recharger le catalogue ET y aller
+                    console.log('🔄 Rechargement du catalogue après création...');
+                    await loadCatalogProducts();
+                    showPage('catalog');
+                    
+                    // Recharger aussi l'accueil
+                    await loadNewProducts();
+                } else {
+                    showNotification('error', '❌ ' + (response.error || 'Erreur lors de la création de l\'article'));
+                }
+            } catch (error) {
+                console.error('❌ Erreur ajout produit:', error);
+                showNotification('error', '❌ Erreur lors de l\'ajout de l\'article');
+            }
+        }
+
+        // Fonction pour afficher des notifications toast
+        function showNotification(type, message) {
+            // Créer une notification toast Bootstrap
+            const toastContainer = document.createElement('div');
+            toastContainer.style.position = 'fixed';
+            toastContainer.style.top = '20px';
+            toastContainer.style.right = '20px';
+            toastContainer.style.zIndex = '9999';
+            
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            toastContainer.innerHTML = `
+                <div class="toast ${toastClass} text-white" role="alert">
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(toastContainer);
+            const toast = new bootstrap.Toast(toastContainer.querySelector('.toast'));
+            toast.show();
+            
+            // Supprimer après 5 secondes
+            setTimeout(() => {
+                toastContainer.remove();
+            }, 5000);
+        }
+
+        function createShop(event) {
+            event.preventDefault();
+            bootstrap.Modal.getInstance(document.getElementById('createShopModal')).hide();
+            alert('Boutique créée avec succès !');
+            loadShops();
+        }
+
+        function saveInterests() {
+            alert('Préférences sauvegardées !');
+        }
+
+        function saveNotificationSettings() {
+            alert('Paramètres de notification sauvegardés !');
+        }
+
+        function updatePersonalInfoFields() {
+            if (currentUser) {
+                const userNameField = document.getElementById('userNameField');
+                const userEmailField = document.getElementById('userEmailField');
+                
+                if (userNameField) userNameField.value = currentUser.name;
+                if (userEmailField) userEmailField.value = currentUser.email;
+            }
+        }
+
+        async function savePersonalInfo(event) {
+            event.preventDefault();
+            
+            if (currentUser) {
+                const newName = document.getElementById('userNameField').value;
+                const newEmail = document.getElementById('userEmailField').value;
+                
+                try {
+                    const result = await apiService.updateProfile({
+                        name: newName,
+                        email: newEmail
+                    });
+                    
+                    if (result.success) {
+                        currentUser = result.data.user;
+                        document.getElementById('userName').textContent = currentUser.name;
+                        showNotification('Informations mises à jour avec succès !', 'success');
+                    }
+                } catch (error) {
+                    showNotification(error.message, 'error');
+                }
+            }
+        }
+
+        // Fonction pour initialiser l'utilisateur connecté au chargement
+        async function initializeUser() {
+            const token = localStorage.getItem('token');
+            const userData = localStorage.getItem('user');
+            
+            if (token && userData) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    document.getElementById('authButtons').classList.add('hidden');
+                    document.getElementById('userMenu').classList.remove('hidden');
+                    document.getElementById('userName').textContent = currentUser.name;
+                    
+                    if (currentUser.role === 'admin') {
+                        document.getElementById('adminLink').classList.remove('hidden');
+                    }
+                    
+                    updatePersonalInfoFields();
+                } catch (error) {
+                    console.error('Erreur initialisation utilisateur:', error);
+                    apiService.logout();
+                }
+            }
+        }
+
+        // Fonction pour afficher les notifications
+        function showNotification(message, type = 'info') {
+            const alertClass = {
+                'success': 'alert-success',
+                'error': 'alert-danger',
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            }[type] || 'alert-info';
+            
+            const notification = document.createElement('div');
+            notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            const pageElement = document.getElementById(pageName + 'Page');
+            if (pageElement) {
+                pageElement.classList.remove('hidden');
+                
+                // Charger les données spécifiques à la page
+                switch(pageName) {
+                    case 'catalog':
+                        loadCatalogProducts();
+                        break;
+                    case 'dashboard':
+                        loadDashboardData();
+                        break;
+                    case 'favorites':
+                        loadFavorites();
+                        break;
+                    case 'admin':
+                        loadAdminData();
+                        break;
+                }
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Gestion des modals
+        function showModal(modalId) {
+            const modal = new bootstrap.Modal(document.getElementById(modalId));
+            modal.show();
+        }
+
+        // Fonction pour filtrer par catégorie
+        function filterByCategory(category) {
+            document.getElementById('categoryFilter').value = category;
+            showPage('catalog');
+            setTimeout(() => applyFilters(), 100);
+        }
+
+        // Application des filtres
+        // Affichage des produits
+        // Fonction pour générer une image personnalisée pour chaque produit
+        function generateProductImage(product) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 400;
+            canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            
+            // Couleurs par catégorie
+            const categoryColors = {
+                'Baskets': { bg: '#FF6B6B', accent: '#FF5252' },
+                'Figurines': { bg: '#4ECDC4', accent: '#26A69A' },
+                'Posters': { bg: '#45B7D1', accent: '#2196F3' },
+                'Cassettes': { bg: '#F7DC6F', accent: '#FFD54F' },
+                default: { bg: '#9C27B0', accent: '#7B1FA2' }
+            };
+            
+            const colors = categoryColors[product.category] || categoryColors.default;
+            
+            // Gradient de fond
+            const gradient = ctx.createLinearGradient(0, 0, 400, 300);
+            gradient.addColorStop(0, colors.bg);
+            gradient.addColorStop(1, colors.accent);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 400, 300);
+            
+            // Forme décorative
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.beginPath();
+            ctx.arc(350, 50, 80, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(50, 250, 60, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Titre du produit
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Découper le titre en plusieurs lignes si nécessaire
+            const words = product.title.split(' ');
+            let line = '';
+            let y = 120;
+            
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + ' ';
+                const metrics = ctx.measureText(testLine);
+                
+                if (metrics.width > 350 && i > 0) {
+                    ctx.fillText(line, 200, y);
+                    line = words[i] + ' ';
+                    y += 30;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, 200, y);
+            
+            // Prix
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`${product.price}€`, 200, y + 50);
+            
+            // Condition
+            ctx.font = '16px Arial';
+            ctx.fillText(product.condition, 200, y + 80);
+            
+            return canvas.toDataURL();
+        }
+        
+        // Fonction pour gérer les erreurs d'images (fallback)
+        function handleImageError(img) {
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+CiAgPHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vbiBkaXNwb25pYmxlPC90ZXh0Pgo8L3N2Zz4K';
+            img.onerror = null;
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('catalogProducts');
+            if (!container) {
+                console.error('Conteneur catalogProducts introuvable dans displayProducts');
+                return;
+            }
+
+            console.log('🔄 Affichage de', products.length, 'produits dans le catalogue');
+
+            // Mettre à jour le compteur de produits
+            const productCountElement = document.getElementById('productCount');
+            if (productCountElement) {
+                productCountElement.textContent = `(${products.length} produits)`;
+            }
+
+            if (products.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-5"><p>Aucun produit trouvé.</p></div>';
+                return;
+            }
+
+            container.innerHTML = products.map(product => {
+                // Générer l'image si elle n'existe pas
+                const imageUrl = product.image || generateProductImage(product);
+                
+                return `
+                    <div class="col-md-4 mb-4">
+                        <div class="card product-card" onclick="showProductDetail(${product.id})">
+                            <img src="${imageUrl}" 
+                                 class="card-img-top" 
+                                 alt="${product.title}"
+                                 onerror="handleImageError(this)"
+                                 loading="lazy">
+                            <div class="card-body">
+                                <h5 class="card-title">${product.title}</h5>
+                                <p class="card-text text-muted">${product.seller}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="price-tag">${product.price}€</span>
+                                    <span class="badge bg-primary">${product.condition}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Fonctions de chargement de données
+        function loadDashboardData() {
+            // Simuler le chargement des données du dashboard
+            console.log('Chargement des données du dashboard...');
+        }
+
+        function loadFavorites() {
+            const container = document.getElementById('favoritesList');
+            if (!container) return;
+
+            if (userFavorites.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucun favori pour le moment</h4>
+                        <p class="text-muted">Ajoutez des articles à vos favoris pour les retrouver facilement ici.</p>
+                        <button class="btn btn-primary" onclick="showPage('catalog')">Explorer le catalogue</button>
+                    </div>
+                `;
+            }
+        }
+
+        function loadAdminData() {
+            console.log('Chargement des données admin...');
+        }
+
+        function loadConversations() {
+            console.log('Chargement des conversations...');
+        }
+
+        function loadNotifications() {
+            console.log('Chargement des notifications...');
+        }
+
+        // Autres fonctions nécessaires
+        function updatePersonalInfoFields() {
+            if (currentUser) {
+                const nameField = document.getElementById('userNameField');
+                const emailField = document.getElementById('userEmailField');
+                
+                if (nameField) nameField.value = currentUser.name || '';
+                if (emailField) emailField.value = currentUser.email || '';
+            }
+        }
+
+        function showProductDetail(productId) {
+            selectedProduct = mockProducts.find(p => p.id === productId);
+            if (selectedProduct) {
+                document.getElementById('productDetailTitle').textContent = selectedProduct.title;
+                document.getElementById('productDetailCategory').textContent = selectedProduct.category;
+                document.getElementById('productDetailCondition').textContent = selectedProduct.condition;
+                document.getElementById('productDetailPrice').textContent = selectedProduct.price + '€';
+                document.getElementById('productDetailSeller').textContent = selectedProduct.seller;
+                document.getElementById('productDetailDescription').textContent = selectedProduct.description;
+                document.getElementById('productDetailShipping').textContent = selectedProduct.shipping + '€';
+                document.getElementById('productDetailImage').src = selectedProduct.image;
+                document.getElementById('productDetailRating').innerHTML = '★'.repeat(Math.floor(selectedProduct.rating)) + ` (${selectedProduct.rating})`;
+                
+                showPage('productDetail');
+            }
+        }
+
+        // Fonctions utilitaires
+        function resetFilters() {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('priceRange').value = 500;
+            document.getElementById('newCondition').checked = false;
+            document.getElementById('excellentCondition').checked = false;
+            document.getElementById('goodCondition').checked = false;
+            applyFilters();
+        }
+
+        function updatePriceValue() {
+            const range = document.getElementById('priceRange');
+            const valueDisplay = document.getElementById('priceValue');
+            if (range && valueDisplay) {
+                valueDisplay.textContent = range.value + '€';
+            }
+        }
+
+        function searchProducts(event) {
+            event.preventDefault();
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = mockProducts.filter(product => 
+                product.title.toLowerCase().includes(searchTerm) ||
+                product.category.toLowerCase().includes(searchTerm) ||
+                product.description.toLowerCase().includes(searchTerm)
+            );
+            showPage('catalog');
+            setTimeout(() => displayProducts(filtered), 100);
+        }
+
+        function applySorting() {
+            const sortBy = document.getElementById('sortBy')?.value;
+            let products = [...filteredProducts];
+
+            switch(sortBy) {
+                case 'price-asc':
+                    products.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    products.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    products.sort((a, b) => b.rating - a.rating);
+                    break;
+                default:
+                    products.sort((a, b) => b.id - a.id);
+            }
+
+            displayProducts(products);
+        }
+
+        // Initialisation complète de l'application
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Application Collector.shop en cours d\'initialisation...');
+            
+            // Test de connexion serveur en arrière-plan
+            if (apiService && apiService.waitForConnection) {
+                try {
+                    serverAvailable = await Promise.race([
+                        apiService.waitForConnection(),
+                        new Promise((resolve) => setTimeout(() => resolve(false), 3000))
+                    ]);
+                    console.log(serverAvailable ? '✅ Serveur connecté' : '⚠️ Mode offline - démarrez le backend avec "npm start"');
+                } catch (error) {
+                    console.warn('⚠️ Test de connexion échoué:', error.message || error);
+                    serverAvailable = false;
+                }
+            }
+            
+            // Initialiser l'utilisateur s'il est connecté
+            await initializeUser();
+            
+            // Charger les données initiales
+            filteredProducts = [...mockProducts]; // Initialiser les produits filtrés
+            updatePriceValue();
+            loadNewProducts();
+            
+            // Afficher les produits sur la page d'accueil s'ils sont visibles
+            const homeProducts = document.getElementById('catalogProducts');
+            if (homeProducts && !homeProducts.classList.contains('hidden')) {
+                displayProducts(mockProducts);
+            }
+            loadConversations();
+            loadNotifications();
+            
+            // Initialiser les WebSockets pour le chat en temps réel
+            initializeWebSocketChat();
+            
+            console.log('Application Collector.shop initialisée avec succès!');
+        });
+
+        // ============================================
+        // Intégration WebSocket pour chat en temps réel
+        // ============================================
+        
+        function initializeWebSocketChat() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.log('⚠️ Pas de token, WebSocket non initialisé');
+                return;
+            }
+
+            // Connexion WebSocket si pas déjà connecté
+            if (!chatWebSocket.isConnected()) {
+                chatWebSocket.connect(token);
+            }
+
+            // Écouter les nouveaux messages
+            chatWebSocket.on('new_message', (data) => {
+                console.log('💬 Nouveau message reçu:', data);
+                
+                // Si on est sur la bonne conversation, afficher le message
+                if (currentConversation === data.conversationId) {
+                    displayNewMessage(data.message);
+                }
+                
+                // Mettre à jour la liste des conversations
+                updateConversationWithNewMessage(data.conversationId, data.message);
+                
+                // Jouer un son de notification
+                playNotificationSound();
+            });
+
+            // Écouter les notifications de nouveaux messages
+            chatWebSocket.on('new_message_notification', (data) => {
+                console.log('🔔 Notification:', data);
+                
+                // Afficher une notification visuelle
+                showNotification(`Nouveau message de ${data.from}`, data.message.content);
+                
+                // Mettre à jour le compteur de messages non lus
+                updateUnreadCount();
+            });
+
+            // Écouter quand un message est lu
+            chatWebSocket.on('message_read', (data) => {
+                console.log('✓ Message lu:', data);
+                markMessageAsRead(data.conversationId, data.messageId);
+            });
+
+            // Écouter quand des messages sont lus
+            chatWebSocket.on('messages_read', (data) => {
+                console.log('✓ Messages lus:', data);
+                markConversationMessagesAsRead(data.conversationId);
+            });
+
+            // Écouter quand un message est supprimé
+            chatWebSocket.on('message_deleted', (data) => {
+                console.log('🗑️ Message supprimé:', data);
+                removeMessageFromDisplay(data.conversationId, data.messageId);
+            });
+
+            // Écouter quand quelqu'un tape
+            chatWebSocket.on('user_typing', (data) => {
+                if (currentConversation === data.conversationId) {
+                    showTypingIndicator(data.userEmail);
+                }
+            });
+
+            // Écouter quand quelqu'un arrête de taper
+            chatWebSocket.on('user_stopped_typing', (data) => {
+                if (currentConversation === data.conversationId) {
+                    hideTypingIndicator();
+                }
+            });
+
+            // Écouter les connexions/déconnexions d'utilisateurs
+            chatWebSocket.on('user_connected', (data) => {
+                console.log('👤 Utilisateur connecté:', data);
+                updateUserStatus(data.userId, 'online');
+            });
+
+            chatWebSocket.on('user_disconnected', (data) => {
+                console.log('👤 Utilisateur déconnecté:', data);
+                updateUserStatus(data.userId, 'offline');
+            });
+
+            console.log('✅ WebSocket chat initialisé');
+        }
+
+        // Afficher un nouveau message dans le chat
+        function displayNewMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            const isSent = message.senderId === currentUser?.id;
+            const messageElement = document.createElement('div');
+            messageElement.className = `chat-message ${isSent ? 'sent' : 'received'}`;
+            messageElement.setAttribute('data-message-id', message.id);
+            messageElement.innerHTML = `
+                <p>${escapeHtml(message.content)}</p>
+                <small class="text-muted">${formatMessageTime(message.timestamp)}</small>
+                ${!isSent && message.read ? '<span class="read-indicator">✓✓</span>' : ''}
+            `;
+            
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Marquer comme lu si c'est un message reçu
+            if (!isSent && currentConversation) {
+                setTimeout(() => {
+                    chatWebSocket.markAsRead(currentConversation, message.id);
+                }, 1000);
+            }
+        }
+
+        // Mise à jour du sendMessage pour utiliser WebSocket
+        const originalSendMessage = window.sendMessage;
+        window.sendMessage = async function() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || !currentConversation || !currentUser) return;
+
+            try {
+                // Envoyer via l'API REST d'abord
+                const response = await apiService.post(`/chat/conversations/${currentConversation}/messages`, {
+                    content: message,
+                    type: 'text'
+                });
+
+                if (response.success) {
+                    // Le message sera affiché via WebSocket automatiquement
+                    input.value = '';
+                    
+                    // Arrêter l'indicateur de saisie
+                    chatWebSocket.stopTyping(currentConversation);
+                } else {
+                    throw new Error(response.error || 'Erreur d\'envoi');
+                }
+            } catch (error) {
+                console.error('❌ Erreur envoi message:', error);
+                
+                // Fallback: afficher localement si WebSocket échoue
+                if (originalSendMessage) {
+                    originalSendMessage();
+                }
+            }
+        };
+
+        // Gérer la saisie en cours
+        let typingTimeout;
+        function handleTypingInput() {
+            if (!currentConversation) return;
+
+            // Envoyer la notification de saisie
+            chatWebSocket.startTyping(currentConversation);
+
+            // Arrêter après 3 secondes d'inactivité
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                chatWebSocket.stopTyping(currentConversation);
+            }, 3000);
+        }
+
+        // Attacher l'événement au champ de saisie
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('input', handleTypingInput);
+            }
+        });
+
+        // Rejoindre une conversation quand on la sélectionne
+        const originalSelectConversationById = window.selectConversationById;
+        window.selectConversationById = function(conversationId, clickedElement) {
+            // Quitter l'ancienne conversation
+            if (currentConversation && chatWebSocket.isConnected()) {
+                chatWebSocket.leaveConversation(currentConversation);
+            }
+
+            // Appeler la fonction originale
+            if (originalSelectConversationById) {
+                originalSelectConversationById(conversationId, clickedElement);
+            }
+
+            // Rejoindre la nouvelle conversation
+            if (chatWebSocket.isConnected()) {
+                chatWebSocket.joinConversation(conversationId);
+            }
+
+            // Marquer les messages comme lus
+            setTimeout(() => {
+                if (apiService) {
+                    apiService.put(`/messages/${conversationId}/read`).catch(console.error);
+                }
+            }, 1000);
+        };
+
+        // Fonctions utilitaires
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatMessageTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) return 'À l\'instant';
+            if (diffMins < 60) return `Il y a ${diffMins} min`;
+            
+            const diffHours = Math.floor(diffMins / 60);
+            if (diffHours < 24) return `Il y a ${diffHours}h`;
+            
+            return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        }
+
+        function showTypingIndicator(userEmail) {
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            // Supprimer l'ancien indicateur s'il existe
+            hideTypingIndicator();
+
+            const indicator = document.createElement('div');
+            indicator.id = 'typingIndicator';
+            indicator.className = 'chat-message received';
+            indicator.innerHTML = `
+                <p><em>${userEmail} est en train d'écrire...</em></p>
+            `;
+            
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function updateConversationWithNewMessage(conversationId, message) {
+            // Mettre à jour la préview dans la liste des conversations
+            const preview = escapeHtml(message.content);
+            const time = formatMessageTime(message.timestamp);
+            
+            if (window.updateConversationPreview) {
+                window.updateConversationPreview(conversationId, preview, time);
+            }
+        }
+
+        function markMessageAsRead(conversationId, messageId) {
+            const messageEl = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (messageEl && !messageEl.querySelector('.read-indicator')) {
+                const indicator = document.createElement('span');
+                indicator.className = 'read-indicator';
+                indicator.textContent = '✓✓';
+                messageEl.querySelector('small').appendChild(indicator);
+            }
+        }
+
+        function markConversationMessagesAsRead(conversationId) {
+            if (currentConversation === conversationId) {
+                document.querySelectorAll('.chat-message.sent .read-indicator').forEach(el => {
+                    el.textContent = '✓✓';
+                });
+            }
+        }
+
+        function removeMessageFromDisplay(conversationId, messageId) {
+            if (currentConversation === conversationId) {
+                const messageEl = document.querySelector(`[data-message-id="${messageId}"]`);
+                if (messageEl) {
+                    messageEl.remove();
+                }
+            }
+        }
+
+        function updateUserStatus(userId, status) {
+            // Mettre à jour l'indicateur de statut dans l'UI si nécessaire
+            const statusIndicator = document.querySelector(`[data-user-id="${userId}"] .status-indicator`);
+            if (statusIndicator) {
+                statusIndicator.className = `status-indicator ${status}`;
+            }
+        }
+
+        function playNotificationSound() {
+            // Jouer un son de notification (optionnel)
+            try {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBCiM1vPTgjMGHm7A7+OZUQ8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1Eq+HyvmchBCeK1fPUgzEGH23A7+OZUA8OWKzn7a5aFw1E=');
+                audio.volume = 0.3;
+                audio.play().catch(() => {
+                    // Ignorer les erreurs de lecture audio
+                });
+            } catch (error) {
+                // Son non supporté
+            }
+        }
+
+        function showNotification(title, message) {
+            // Vérifier si les notifications sont supportées
+            if (!('Notification' in window)) return;
+
+            // Demander la permission si nécessaire
+            if (Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: message,
+                    icon: '/path/to/icon.png', // Optionnel
+                    badge: '/path/to/badge.png' // Optionnel
+                });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification(title, { body: message });
+                    }
+                });
+            }
+
+            // Notification visuelle dans l'app
+            const notifDiv = document.createElement('div');
+            notifDiv.className = 'alert alert-info position-fixed top-0 end-0 m-3';
+            notifDiv.style.zIndex = '9999';
+            notifDiv.innerHTML = `
+                <strong>${escapeHtml(title)}</strong><br>
+                ${escapeHtml(message)}
+            `;
+            document.body.appendChild(notifDiv);
+
+            setTimeout(() => {
+                notifDiv.remove();
+            }, 5000);
+        }
+
+        async function updateUnreadCount() {
+            try {
+                if (!apiService) return;
+                
+                const response = await apiService.get('/messages/unread');
+                if (response.success && response.data) {
+                    const count = response.data.unreadCount || 0;
+                    
+                    // Mettre à jour le badge de notification
+                    const badge = document.querySelector('.notification-badge');
+                    if (badge) {
+                        badge.textContent = count;
+                        badge.style.display = count > 0 ? 'inline-block' : 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur récupération messages non lus:', error);
+            }
+        }
+
+        // Mettre à jour le compteur au chargement
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUnreadCount();
+            
+            // Mettre à jour régulièrement
+            setInterval(updateUnreadCount, 30000); // Toutes les 30 secondes
+        });
+    </script>
+</body>
+</html>
+
+        
